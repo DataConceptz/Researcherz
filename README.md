@@ -3,12 +3,16 @@
 > An all-in-one AI research workspace for **VS Code**, **VSCodium**, **Cursor**, **Windsurf**, and any VS Code-compatible desktop editor. Search 12+ scholarly databases, organize and evaluate evidence, run 25+ AI-assisted analyses, and produce citation-grounded academic drafts with local Ollama or your preferred cloud model — without leaving your editor.
 
 [![CI](https://github.com/DataConceptz/Researcherz/actions/workflows/ci.yml/badge.svg)](https://github.com/DataConceptz/Researcherz/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-1.0.2-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![VS Code](https://img.shields.io/badge/VS%20Code-1.85%2B-007ACC)](https://code.visualstudio.com/)
 [![VSCodium](https://img.shields.io/badge/VSCodium-supported-4A90E2)](https://vscodium.com/)
 [![Cursor](https://img.shields.io/badge/Cursor-supported-000000)](https://cursor.sh/)
 [![Windsurf](https://img.shields.io/badge/Windsurf-supported-1E6BB8)](https://codeium.com/windsurf)
+
+<a href="https://buymeacoffee.com/Gidlake" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50" width="180"></a>
+
+Researcherz is free and MIT-licensed. If it saves you time, you can [buy us a coffee](https://buymeacoffee.com/Gidlake).
 
 ---
 
@@ -16,12 +20,12 @@
 
 ### Option A — Install from VSIX (all editors)
 
-1. Download `researcherz-1.0.2.vsix` from the [repository root](https://github.com/DataConceptz/Researcherz) (or the [releases page](https://github.com/DataConceptz/Researcherz/releases) once a release is published)
+1. Download `researcherz-1.0.3.vsix` from the [repository root](https://github.com/DataConceptz/Researcherz) (or the [releases page](https://github.com/DataConceptz/Researcherz/releases) once a release is published)
 2. Install it from your editor:
    - **VS Code / VSCodium**: Command Palette → `Extensions: Install from VSIX...` → select the `.vsix`
    - **Cursor**: Command Palette → `Extensions: Install from VSIX...` → select the `.vsix`
    - **Windsurf**: Command Palette → `Extensions: Install from VSIX...` → select the `.vsix`
-   - **CLI** (any editor): `code --install-extension researcherz-1.0.2.vsix` (or `codium` / `cursor` / `windsurf` in place of `code`)
+   - **CLI** (any editor): `code --install-extension researcherz-1.0.3.vsix` (or `codium` / `cursor` / `windsurf` in place of `code`)
 3. Run `Researcherz: Open Workspace` from the Command Palette
 
 ### Option B — Build from source
@@ -30,7 +34,7 @@
 git clone https://github.com/DataConceptz/Researcherz.git
 cd Researcherz
 npm install
-npm run package   # produces researcherz-1.0.2.vsix
+npm run package   # produces researcherz-1.0.3.vsix
 ```
 
 ## Features
@@ -69,7 +73,7 @@ The extension declares `untrustedWorkspaces.supported: true` and `virtualWorkspa
 
 - **VS Code 1.85+ or a compatible desktop editor** (VSCodium, Cursor, Windsurf, Theia)
 - **Node.js** 18.x, 20.x, or 22.x (for development only — not required to install the VSIX)
-- **Optional**: [Ollama](https://ollama.ai) for local LLM inference, or API keys for cloud providers
+- **Optional**: [Ollama](https://ollama.ai) for local or Ollama-hosted cloud inference, or an API key for any supported cloud provider. A cloud model is the faster starting point — see [Which model should I use?](#which-model-should-i-use-start-in-the-cloud)
 
 ## Quick Start
 
@@ -77,6 +81,25 @@ The extension declares `untrustedWorkspaces.supported: true` and `virtualWorkspa
 2. Open the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run `Researcherz: Open Workspace`
 3. Search for literature using the built-in webview panel
 4. (Optional) Configure an LLM provider in Settings → Extensions → Researcherz
+
+### Which model should I use? Start in the cloud
+
+Researcherz runs happily against a model on your own machine, and it always will — that path is private, free, and works on a plane. But be clear about the trade: a local model is limited by the hardware under your desk. A laptop without a discrete GPU realistically runs a 7–8B model, and it will produce a few tokens a second. The manuscript drafting, thematic synthesis and multi-paper comparison tools are long-generation jobs, so on that hardware a full draft is a coffee break, not a keystroke.
+
+**A cloud-hosted model is dramatically faster and noticeably better at this work**, because it runs on datacentre GPUs and is far larger than anything a laptop can hold. If you are trying Researcherz for the first time, start there — you can always move to a local model once you know what the tools do.
+
+**The easiest starting point is [`gpt-oss:120b-cloud`](https://ollama.com/library/gpt-oss:120b-cloud)** — OpenAI's open-weight 120B reasoning model, Apache 2.0 licensed, with a 128K context window, hosted by Ollama and run through the same local Ollama command you would use for any other model. There is nothing new to configure in Researcherz: it is an Ollama model like any other, so the provider stays **Ollama** and the base URL stays `http://localhost:11434`.
+
+```bash
+ollama signin                    # free ollama.com account; opens your browser
+ollama pull gpt-oss:120b-cloud   # registers the model — nothing large is downloaded
+```
+
+Your local Ollama then transparently forwards requests for that model to Ollama's servers. In Researcherz, open Settings → Ollama, refresh the model list, and pick `gpt-oss:120b-cloud`.
+
+Two things to know: cloud models need you to stay signed in and online, and Ollama's free tier has usage limits (see [Ollama's cloud docs](https://docs.ollama.com/cloud) for current terms). Cloud tags are also retired upstream as newer open models land — if the health indicator reports the model unavailable while your server is running, check [the current cloud model list](https://ollama.com/search?c=cloud) or fall back to a local model.
+
+If you would rather not use Ollama's hosting at all, every other cloud provider below works the same way, and [Nvidia NIM](#nvidia-nim) has a free credit allowance worth knowing about.
 
 ### Using with Ollama (Local)
 
@@ -93,13 +116,36 @@ The extension declares `untrustedWorkspaces.supported: true` and `virtualWorkspa
 
 **Base URL**: enter the server root (`http://localhost:11434`), not the API path. A trailing `/api` or `/v1` is stripped automatically, since the extension appends its own.
 
-**Cloud-hosted Ollama models** (tags ending in `-cloud`) are listed alongside local ones, but they can be retired upstream or require a linked account. If the health indicator reports a model as unavailable while the server is running, pick a locally downloaded model.
+**Cloud-hosted Ollama models** (tags ending in `-cloud`) are listed alongside local ones and are the faster option — see [Which model should I use?](#which-model-should-i-use-start-in-the-cloud) above. They require a signed-in ollama.com account and can be retired upstream. If the health indicator reports a model as unavailable while the server is running, pick a locally downloaded model.
 
 ### Using with Cloud Providers
 
 1. Open VS Code Settings > Extensions > Researcherz
 2. Set `Active Provider` to your chosen provider (OpenAI, Anthropic, etc.)
 3. Configure your API key when prompted (stored securely in VS Code Secret Storage)
+
+Every cloud provider ships with a working default base URL, so in most cases the key is the only thing you supply. Use the per-provider **Test** button in Settings to confirm the key and model before running a long job.
+
+#### Nvidia NIM
+
+NVIDIA hosts a catalogue of open models (Llama, Mistral, DeepSeek, Nemotron and others) behind an OpenAI-compatible API, and new accounts get a free credit allowance — which makes it a good way to try a large model without a subscription.
+
+**Getting the API key:**
+
+1. Go to [build.nvidia.com](https://build.nvidia.com) and sign in with an NVIDIA account (free to create)
+2. Open the profile menu → **Settings** → **API Keys**, or go straight to [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys)
+3. Click **Generate API Key**. The key begins with `nvapi-`
+4. **Copy it immediately** — NVIDIA shows the full key once and cannot display it again
+
+**Base URL:** `https://integrate.api.nvidia.com/v1`
+
+That is already the default in Researcherz, so you should not need to change it. It is the hosted endpoint shared by every model in the NVIDIA catalogue — you select which model you get through the model name, not the URL. Enter the server root exactly as above, including `/v1`.
+
+If you are running NIM as a self-hosted container rather than using NVIDIA's hosted API, point the base URL at your own container instead (typically `http://localhost:8000/v1`) and leave the key blank if the container is unauthenticated.
+
+**Choosing a model:** browse [build.nvidia.com/models](https://build.nvidia.com/models) and use the model's exact catalogue identifier, including the publisher prefix — the names are namespaced, e.g. `meta/llama3-70b-instruct`. The card for each model shows the identifier in its sample code.
+
+**If you get a 403 "Authorization failed"** on a key that looks correct, the account's organisation may not have public API endpoints enabled — this is an NVIDIA account permission, not a Researcherz setting, and is resolved in your NVIDIA org settings.
 
 ## Commands
 
@@ -133,16 +179,16 @@ use the Command Palette there. Rebind any of them via
 
 ## Supported LLM Providers
 
-| Provider                   | Type                | API Key Required | Default Model               |
-| -------------------------- | ------------------- | ---------------- | --------------------------- |
-| Ollama                     | Local (self-hosted) | No               | llama3.2                    |
-| OpenAI                     | Cloud               | Yes              | gpt-4o-mini                 |
-| Anthropic                  | Cloud               | Yes              | claude-sonnet-5             |
-| Google Gemini              | Cloud               | Yes              | gemini-2.0-flash            |
-| Azure OpenAI               | Cloud               | Yes              | gpt-4o-mini                 |
-| Groq                       | Cloud               | Yes              | llama-3.3-70b-versatile     |
-| Nvidia NIM                 | Cloud               | Yes              | meta/llama-3.1-70b-instruct |
-| Custom (OpenAI-compatible) | Self-hosted         | No               | (user configured)           |
+| Provider                   | Type                | API Key Required | Default Model            |
+| -------------------------- | ------------------- | ---------------- | ------------------------ |
+| Ollama                     | Local (self-hosted) | No               | llama3.2                 |
+| OpenAI                     | Cloud               | Yes              | gpt-4o-mini              |
+| Anthropic                  | Cloud               | Yes              | claude-sonnet-5          |
+| Google Gemini              | Cloud               | Yes              | gemini-2.0-flash         |
+| Azure OpenAI               | Cloud               | Yes              | gpt-4o-mini              |
+| Groq                       | Cloud               | Yes              | llama-3.3-70b-versatile  |
+| Nvidia NIM                 | Cloud               | Yes              | meta/llama3-70b-instruct |
+| Custom (OpenAI-compatible) | Self-hosted         | No               | (user configured)        |
 
 **Token streaming is enabled for every provider**, local and cloud.
 
@@ -309,6 +355,20 @@ The test suite covers:
    npm run package
    ```
 6. The output `.vsix` file can be installed via VS Code's "Extensions: Install from VSIX..."
+
+## Support This Project
+
+Researcherz is built and maintained in our own time, and it is free and open source under the MIT licence — no paywalled features, no telemetry, no account required. Every scholarly database it queries is a public API, and every model provider it talks to is one you bring yourself.
+
+If Researcherz saves you an afternoon of literature triage, or gets a manuscript draft over the line, the best way to say thanks is a coffee:
+
+<a href="https://buymeacoffee.com/Gidlake" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217"></a>
+
+**[buymeacoffee.com/Gidlake](https://buymeacoffee.com/Gidlake)**
+
+Support goes straight back into the work — testing against more databases, keeping provider integrations current as APIs shift, and building the features people ask for in [issues](https://github.com/DataConceptz/Researcherz/issues).
+
+Not in a position to give? Starring the [repository](https://github.com/DataConceptz/Researcherz), leaving a marketplace review, or filing a good bug report helps just as much.
 
 ## License
 
